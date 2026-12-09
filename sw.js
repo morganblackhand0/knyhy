@@ -1,6 +1,6 @@
 // Офлайн-кеш застосунку «Мої книги». При зміні файлів збільшуйте версію.
-const CACHE = "my-books-v1";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const CACHE = "my-books-v2";
+const FILES = ["./", "index.html", "help.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

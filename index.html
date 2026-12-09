@@ -68,6 +68,11 @@ header {
   color: #fff;
   padding: calc(var(--safe-top) + 14px) 16px 14px;
 }
+header .help {
+  position: absolute; right: 14px; top: calc(var(--safe-top) + 14px);
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,.16); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none;
+}
 header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
 header .sub { margin-top: 2px; font-size: 14px; opacity: .85; }
 
@@ -264,6 +269,7 @@ h2 { font-size: 18px; margin: 22px 2px 10px; color: var(--burgundy); }
 
 <header>
   <h1 id="hTitle">Мої книги</h1>
+  <a class="help" href="help.html" aria-label="Як користуватись">?</a>
   <div class="sub" id="hSub"></div>
 </header>
 
@@ -290,6 +296,11 @@ h2 { font-size: 18px; margin: 22px 2px 10px; color: var(--burgundy); }
 
   <!-- ===== Копія ===== -->
   <section class="view" id="view-backup" hidden>
+    <div class="panel">
+      <h3>Як користуватись</h3>
+      <p>Коротка інструкція: як додавати книги, робити копію і чого не можна робити, щоб не втратити записи.</p>
+      <a class="btn ghost" href="help.html" style="text-decoration:none">Відкрити інструкцію</a>
+    </div>
     <div class="panel">
       <h3>Зберегти копію</h3>
       <p>Збереже всі книги одним файлом у «Файли» або iCloud. Робіть це час від часу — так дані не загубляться.</p>
