@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мої книги</title>
+<meta name="description" content="Облік книг, витрат і прочитаного">
+<meta name="theme-color" content="#800020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мої книги">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --burgundy: #800020;
+  --burgundy-deep: #5c0017;
+  --burgundy-soft: #9a3347;
+  --bg: #faf6f4;
+  --card: #ffffff;
+  --text: #2b1a1d;
+  --muted: #8a7478;
+  --line: #ecdfe1;
+  --chip: #f6e9ec;
+  --chip-text: #800020;
+  --sage: #e6ece0;
+  --sage-text: #4f6b45;
+  --peach: #f7ebe3;
+  --danger: #b3261e;
+  --shadow: 0 1px 2px rgba(92,0,23,.06), 0 4px 14px rgba(92,0,23,.06);
+  --radius: 16px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1214;
+    --card: #261a1d;
+    --text: #f4e9eb;
+    --muted: #b39ca1;
+    --line: #3a2a2e;
+    --chip: #3b1f27;
+    --chip-text: #f2b8c4;
+    --sage: #2a3326;
+    --sage-text: #b5d1a8;
+    --peach: #33251f;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  padding-bottom: calc(76px + var(--safe-bottom));
+  overscroll-behavior-y: contain;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+
+/* ---------- header ---------- */
+header {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--burgundy);
+  color: #fff;
+  padding: calc(var(--safe-top) + 14px) 16px 14px;
+}
+header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
+header .sub { margin-top: 2px; font-size: 14px; opacity: .85; }
+
+main { padding: 14px 16px 96px; max-width: 640px; margin: 0 auto; }
+.view[hidden] { display: none; }
+
+/* ---------- search & filters ---------- */
+.search {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card);
+  font-size: 16px; outline: none;
+}
+.search:focus { border-color: var(--burgundy-soft); }
+.filters { display: flex; gap: 8px; margin: 10px 0 14px; overflow-x: auto; }
+.filters button {
+  padding: 8px 14px; border-radius: 999px; background: var(--card);
+  border: 1px solid var(--line); font-size: 14px; white-space: nowrap;
+}
+.filters button.on { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+
+/* ---------- banner ---------- */
+.banner {
+  display: flex; gap: 10px; align-items: center;
+  background: var(--peach); border-radius: 12px; padding: 10px 12px;
+  font-size: 14px; margin-bottom: 12px;
+}
+.banner button { margin-left: auto; color: var(--burgundy); font-weight: 600; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .banner button { color: var(--chip-text); } }
+
+/* ---------- book cards ---------- */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.book {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 12px 12px 12px 14px; box-shadow: var(--shadow);
+}
+.book .num {
+  flex: none; width: 30px; height: 30px; border-radius: 9px;
+  display: grid; place-items: center;
+  background: var(--chip); color: var(--chip-text);
+  font-size: 13px; font-weight: 700;
+}
+.book .body { flex: 1; min-width: 0; text-align: left; }
+.book .title { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.book .author { color: var(--muted); font-size: 14px; margin-top: 1px; overflow-wrap: anywhere; }
+.book .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.tag {
+  font-size: 12px; padding: 3px 8px; border-radius: 999px;
+  background: var(--chip); color: var(--chip-text); font-weight: 600;
+}
+.price { font-size: 14px; font-weight: 600; }
+.readbtn {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--line); color: transparent;
+  transition: background .15s, border-color .15s;
+}
+.readbtn svg { width: 22px; height: 22px; }
+.readbtn.on { background: var(--sage); border-color: var(--sage); color: var(--sage-text); }
+.readbtn:not(.on) svg { stroke: var(--line); }
+
+.empty { text-align: center; color: var(--muted); padding: 48px 16px; }
+.empty .big { font-size: 44px; margin-bottom: 6px; }
+
+.summary {
+  margin-top: 18px; background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 12px 14px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center;
+}
+.summary b { display: block; font-size: 18px; }
+.summary span { font-size: 12px; color: var(--muted); }
+
+/* ---------- FAB ---------- */
+.fab {
+  position: fixed; right: 18px; bottom: calc(86px + var(--safe-bottom)); z-index: 6;
+  height: 56px; padding: 0 22px 0 18px; border-radius: 28px;
+  background: var(--burgundy); color: #fff; font-weight: 600; font-size: 16px;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 6px 18px rgba(128,0,32,.35);
+}
+.fab svg { width: 22px; height: 22px; }
+
+/* ---------- tab bar ---------- */
+nav.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 7;
+  display: flex; background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: var(--safe-bottom);
+}
+nav.tabs button {
+  flex: 1; padding: 8px 0 10px; font-size: 11px; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+nav.tabs button svg { width: 25px; height: 25px; }
+nav.tabs button.on { color: var(--burgundy); font-weight: 600; }
+@media (prefers-color-scheme: dark) { nav.tabs button.on { color: var(--chip-text); } }
+
+/* ---------- stats ---------- */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 14px;
+}
+.stat .label { font-size: 13px; color: var(--muted); }
+.stat .value { font-size: 24px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.stat.wide { grid-column: 1 / -1; }
+.bar { height: 8px; border-radius: 4px; background: var(--chip); margin-top: 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--burgundy); border-radius: 4px; }
+h2 { font-size: 18px; margin: 22px 2px 10px; color: var(--burgundy); }
+@media (prefers-color-scheme: dark) { h2 { color: var(--chip-text); } .bar i { background: #c0566d; } }
+.pub {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 12px 14px; margin-bottom: 10px;
+}
+.pub .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.pub .name { font-weight: 600; overflow-wrap: anywhere; }
+.pub .sum { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pub .nums { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+
+/* ---------- backup ---------- */
+.panel {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 16px; margin-bottom: 12px;
+}
+.panel h3 { margin: 0 0 4px; font-size: 17px; }
+.panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.btn {
+  display: block; width: 100%; padding: 14px; border-radius: 12px;
+  background: var(--burgundy); color: #fff; font-weight: 600; text-align: center;
+}
+.btn.ghost { background: var(--chip); color: var(--chip-text); }
+.btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--line); }
+.btn + .btn { margin-top: 8px; }
+
+/* ---------- sheet (form) ---------- */
+.backdrop {
+  position: fixed; inset: 0; z-index: 20; background: rgba(30,10,15,.45);
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.backdrop.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
+  background: var(--bg); border-radius: 20px 20px 0 0;
+  max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 8px 16px calc(20px + var(--safe-bottom));
+  transform: translateY(100%); transition: transform .25s ease;
+  max-width: 640px; margin: 0 auto;
+}
+.sheet.open { transform: none; }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 10px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sheet-head h3 { margin: 0; font-size: 20px; }
+.sheet-head button { color: var(--muted); font-size: 16px; padding: 6px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 5px 2px; }
+.field input {
+  width: 100%; padding: 13px 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card);
+  font-size: 17px; outline: none;
+}
+.field input:focus { border-color: var(--burgundy-soft); }
+.field input.err { border-color: var(--danger); }
+.chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; }
+.chips button {
+  flex: none; padding: 7px 12px; border-radius: 999px;
+  background: var(--chip); color: var(--chip-text); font-size: 14px; font-weight: 600;
+}
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 16px;
+}
+.switch { position: relative; width: 52px; height: 32px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span {
+  position: absolute; inset: 0; border-radius: 16px; background: var(--line); transition: background .2s;
+}
+.switch span::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s;
+}
+.switch input:checked + span { background: #6f8f63; }
+.switch input:checked + span::after { transform: translateX(20px); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(150px + var(--safe-bottom)); z-index: 30;
+  transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: #2b1a1d; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px;
+  transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="hTitle">Мої книги</h1>
+  <div class="sub" id="hSub"></div>
+</header>
+
+<main>
+  <!-- ===== Книги ===== -->
+  <section class="view" id="view-books">
+    <div id="backupBanner"></div>
+    <input class="search" id="search" type="search" placeholder="Пошук: назва, автор, видавництво" autocomplete="off">
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">Усі</button>
+      <button data-f="read">Прочитані</button>
+      <button data-f="unread">Не прочитані</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div id="summary"></div>
+  </section>
+
+  <!-- ===== Статистика ===== -->
+  <section class="view" id="view-stats" hidden>
+    <div class="grid" id="totals"></div>
+    <h2>По видавництвах</h2>
+    <div id="pubs"></div>
+  </section>
+
+  <!-- ===== Копія ===== -->
+  <section class="view" id="view-backup" hidden>
+    <div class="panel">
+      <h3>Зберегти копію</h3>
+      <p>Збереже всі книги одним файлом у «Файли» або iCloud. Робіть це час від часу — так дані не загубляться.</p>
+      <button class="btn" id="exportBtn">Зберегти копію</button>
+      <p id="lastBackup" style="margin:10px 0 0"></p>
+    </div>
+    <div class="panel">
+      <h3>Відновити або перенести</h3>
+      <p>Виберіть файл копії (.json) або стару таблицю «Мої книги.xlsx» — книги з неї будуть додані.</p>
+      <button class="btn ghost" id="importBtn">Вибрати файл</button>
+      <input type="file" id="importFile" accept=".json,.xlsx,.xls,.csv,application/json" hidden>
+    </div>
+    <div class="panel">
+      <h3>Очистити все</h3>
+      <p>Видаляє всі книги з цього телефона. Спершу збережіть копію.</p>
+      <button class="btn danger" id="wipeBtn">Видалити всі книги</button>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Додати книгу">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  Додати книгу
+</button>
+
+<nav class="tabs">
+  <button data-v="books" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+    Книги
+  </button>
+  <button data-v="stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+    Статистика
+  </button>
+  <button data-v="backup">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+    Копія
+  </button>
+</nav>
+
+<!-- ===== Форма книги ===== -->
+<div class="backdrop" id="backdrop"></div>
+<form class="sheet" id="sheet" autocomplete="off" novalidate>
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <button type="button" id="cancelBtn">Скасувати</button>
+    <h3 id="sheetTitle">Нова книга</h3>
+    <span style="width:80px"></span>
+  </div>
+  <div class="field">
+    <label for="fTitle">Назва книги</label>
+    <input id="fTitle" enterkeyhint="next" autocapitalize="sentences">
+  </div>
+  <div class="field">
+    <label for="fAuthor">Автор</label>
+    <input id="fAuthor" enterkeyhint="next" autocapitalize="words">
+  </div>
+  <div class="field">
+    <label for="fPub">Видавництво</label>
+    <input id="fPub" enterkeyhint="next" placeholder="Впишіть або виберіть нижче">
+    <div class="chips" id="pubChips"></div>
+  </div>
+  <div class="field">
+    <label for="fPrice">Ціна, ₴</label>
+    <input id="fPrice" inputmode="decimal" enterkeyhint="done" placeholder="0">
+  </div>
+  <div class="switch-row">
+    <span>Прочитано ✅</span>
+    <label class="switch"><input type="checkbox" id="fRead"><span></span></label>
+  </div>
+  <button type="submit" class="btn">Зберегти</button>
+  <button type="button" class="btn danger" id="deleteBtn" hidden>Видалити книгу</button>
+</form>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+  const KEY = "myBooks.v1";
+  const BKEY = "myBooks.lastBackup";
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- storage ----------
+  function load() {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(books)); }
+    catch (e) { toast("Не вдалося зберегти. Зробіть копію на вкладці «Копія»."); }
+  }
+  function getLastBackup() { try { return Number(localStorage.getItem(BKEY)) || 0; } catch (e) { return 0; } }
+  function setLastBackup() { try { localStorage.setItem(BKEY, String(Date.now())); } catch (e) {} }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  let books = load();
+  let filter = "all";
+  let editingId = null;
+
+  // ---------- helpers ----------
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s ?? "").trim().replace(/\s+/g, " ");
+  const pubKey = (s) => norm(s).toLocaleLowerCase("uk");
+  const money = (n) => {
+    const v = Math.round((n || 0) * 100) / 100;
+    const d = Number.isInteger(v) ? 0 : 2;
+    return v.toLocaleString("uk-UA", { minimumFractionDigits: d, maximumFractionDigits: d }) + " ₴";
+  };
+  const parsePrice = (s) => {
+    const n = parseFloat(String(s ?? "").replace(/\s/g, "").replace(",", ".").replace(/[^\d.\-]/g, ""));
+    return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+  };
+  const plural = (n, one, few, many) => {
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return one;
+    if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+    return many;
+  };
+  const byCreated = () => [...books].sort((a, b) => a.created - b.created);
+  function numbering() {
+    const m = new Map();
+    byCreated().forEach((b, i) => m.set(b.id, i + 1));
+    return m;
+  }
+  // Видавництва: однакові без огляду на регістр/пробіли, показуємо першу записану назву
+  function publishers() {
+    const m = new Map();
+    for (const b of byCreated()) {
+      const k = pubKey(b.publisher);
+      if (!k) continue;
+      if (!m.has(k)) m.set(k, { name: norm(b.publisher), count: 0, read: 0, spent: 0 });
+      const p = m.get(k);
+      p.count++; if (b.read) p.read++; p.spent += b.price || 0;
+    }
+    return [...m.values()];
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  // ---------- render ----------
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function renderHeader() {
+    const n = books.length, r = books.filter((b) => b.read).length;
+    $("hSub").textContent = n
+      ? `${n} ${plural(n, "книга", "книги", "книг")} · прочитано ${r}`
+      : "Ваша книжкова полиця";
+  }
+
+  function renderBooks() {
+    const q = norm($("search").value).toLocaleLowerCase("uk");
+    const nums = numbering();
+    let list = [...books].sort((a, b) => b.created - a.created);
+    if (filter === "read") list = list.filter((b) => b.read);
+    if (filter === "unread") list = list.filter((b) => !b.read);
+    if (q) list = list.filter((b) => [b.title, b.author, b.publisher].join(" ").toLocaleLowerCase("uk").includes(q));
+
+    const el = $("list");
+    if (!books.length) {
+      el.innerHTML = `<div class="empty"><div class="big">📚</div>Поки що порожньо.<br>Натисніть «Додати книгу», щоб записати першу.</div>`;
+    } else if (!list.length) {
+      el.innerHTML = `<div class="empty">Нічого не знайдено</div>`;
+    } else {
+      el.innerHTML = list.map((b) => `
+        <div class="book" data-id="${b.id}">
+          <div class="num">${nums.get(b.id)}</div>
+          <button class="body" data-edit="${b.id}" type="button">
+            <div class="title">${esc(b.title)}</div>
+            ${b.author ? `<div class="author">${esc(b.author)}</div>` : ""}
+            <div class="meta">
+              ${b.publisher ? `<span class="tag">${esc(b.publisher)}</span>` : ""}
+              ${b.price ? `<span class="price">${money(b.price)}</span>` : ""}
+            </div>
+          </button>
+          <button class="readbtn ${b.read ? "on" : ""}" data-toggle="${b.id}" type="button"
+            aria-label="${b.read ? "Прочитано" : "Позначити прочитаною"}">${CHECK}</button>
+        </div>`).join("");
+    }
+
+    const n = books.length, r = books.filter((b) => b.read).length;
+    const total = books.reduce((s, b) => s + (b.price || 0), 0);
+    $("summary").innerHTML = n ? `
+      <div class="summary">
+        <div><b>${n}</b><span>книг</span></div>
+        <div><b>${r}</b><span>прочитано</span></div>
+        <div><b>${money(total)}</b><span>вартість</span></div>
+      </div>` : "";
+
+    // нагадування про копію
+    const last = getLastBackup();
+    const days = (Date.now() - last) / 864e5;
+    $("backupBanner").innerHTML = n >= 3 && days > 21
+      ? `<div class="banner">💾 ${last ? "Давно не було копії." : "Ще немає копії книг."}<button type="button" id="bannerGo">Зберегти</button></div>`
+      : "";
+  }
+
+  function renderStats() {
+    const n = books.length, r = books.filter((b) => b.read).length;
+    const total = books.reduce((s, b) => s + (b.price || 0), 0);
+    const pct = n ? Math.round((r / n) * 100) : 0;
+    $("totals").innerHTML = `
+      <div class="stat"><div class="label">Всього книг</div><div class="value">${n}</div></div>
+      <div class="stat"><div class="label">Вартість всіх книг</div><div class="value">${money(total)}</div></div>
+      <div class="stat"><div class="label">Прочитано</div><div class="value">${r}</div></div>
+      <div class="stat"><div class="label">Не прочитано</div><div class="value">${n - r}</div></div>
+      <div class="stat wide"><div class="label">Прочитано ${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="stat wide"><div class="label">Середня ціна книги</div><div class="value">${money(n ? total / n : 0)}</div></div>`;
+
+    const pubs = publishers().sort((a, b) => b.spent - a.spent || b.count - a.count);
+    const noPub = books.filter((b) => !pubKey(b.publisher)).length;
+    $("pubs").innerHTML = pubs.length ? pubs.map((p) => {
+      const share = total ? Math.round((p.spent / total) * 100) : 0;
+      return `
+        <div class="pub">
+          <div class="top"><div class="name">${esc(p.name)}</div><div class="sum">${money(p.spent)}</div></div>
+          <div class="nums">
+            <span>📚 ${p.count} ${plural(p.count, "книга", "книги", "книг")}</span>
+            <span>✅ прочитано ${p.read}</span>
+            <span>${share}% витрат</span>
+          </div>
+          <div class="bar"><i style="width:${share}%"></i></div>
+        </div>`;
+    }).join("") + (noPub ? `<p style="color:var(--muted);font-size:14px;margin:4px 2px">Без видавництва: ${noPub}</p>` : "")
+      : `<div class="empty">Тут з’явиться статистика, коли ви додасте книги з видавництвом</div>`;
+  }
+
+  function renderBackupInfo() {
+    const last = getLastBackup();
+    $("lastBackup").textContent = last
+      ? "Остання копія: " + new Date(last).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
+      : "Копій ще не було.";
+  }
+
+  function render() { renderHeader(); renderBooks(); renderStats(); renderBackupInfo(); }
+
+  // ---------- tabs ----------
+  function showView(v) {
+    document.querySelectorAll(".view").forEach((s) => (s.hidden = s.id !== "view-" + v));
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    $("fab").style.display = v === "books" ? "" : "none";
+    window.scrollTo(0, 0);
+  }
+  document.querySelector("nav.tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (b) showView(b.dataset.v);
+  });
+
+  // ---------- list interactions ----------
+  $("filters").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll("#filters button").forEach((x) => x.classList.toggle("on", x === b));
+    renderBooks();
+  });
+  $("search").addEventListener("input", renderBooks);
+  $("list").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-toggle]");
+    if (t) {
+      const b = books.find((x) => x.id === t.dataset.toggle);
+      if (b) { b.read = !b.read; save(); render(); toast(b.read ? "Прочитано ✅" : "Позначку знято"); }
+      return;
+    }
+    const ed = e.target.closest("[data-edit]");
+    if (ed) openSheet(ed.dataset.edit);
+  });
+  $("backupBanner").addEventListener("click", (e) => { if (e.target.id === "bannerGo") exportBackup(); });
+
+  // ---------- form sheet ----------
+  function openSheet(id) {
+    editingId = id || null;
+    const b = id ? books.find((x) => x.id === id) : null;
+    $("sheetTitle").textContent = b ? "Редагувати" : "Нова книга";
+    $("fTitle").value = b ? b.title : "";
+    $("fAuthor").value = b ? b.author : "";
+    $("fPub").value = b ? b.publisher : "";
+    $("fPrice").value = b && b.price ? String(b.price).replace(".", ",") : "";
+    $("fRead").checked = b ? !!b.read : false;
+    $("deleteBtn").hidden = !b;
+    $("fTitle").classList.remove("err");
+    renderChips();
+    $("backdrop").classList.add("open");
+    $("sheet").classList.add("open");
+    $("sheet").scrollTop = 0;
+    if (!b) setTimeout(() => $("fTitle").focus(), 260);
+  }
+  function closeSheet() {
+    document.activeElement && document.activeElement.blur();
+    $("backdrop").classList.remove("open");
+    $("sheet").classList.remove("open");
+    editingId = null;
+  }
+  function renderChips() {
+    const q = pubKey($("fPub").value);
+    const pubs = publishers().sort((a, b) => b.count - a.count)
+      .filter((p) => !q || (pubKey(p.name).includes(q) && pubKey(p.name) !== q));
+    $("pubChips").innerHTML = pubs.map((p) => `<button type="button" data-pub="${esc(p.name)}">${esc(p.name)}</button>`).join("");
+  }
+  $("fPub").addEventListener("input", renderChips);
+  $("pubChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pub]"); if (!b) return;
+    $("fPub").value = b.dataset.pub; renderChips(); $("fPrice").focus();
+  });
+  ["fTitle", "fAuthor", "fPub"].forEach((id, i, arr) => {
+    $(id).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $(i < arr.length - 1 ? arr[i + 1] : "fPrice").focus(); }
+    });
+  });
+  $("fab").addEventListener("click", () => openSheet());
+  $("cancelBtn").addEventListener("click", closeSheet);
+  $("backdrop").addEventListener("click", closeSheet);
+
+  $("sheet").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = norm($("fTitle").value);
+    if (!title) { $("fTitle").classList.add("err"); $("fTitle").focus(); toast("Впишіть назву книги"); return; }
+    // однакове видавництво в іншому регістрі — беремо вже записану назву
+    let publisher = norm($("fPub").value);
+    const existing = publishers().find((p) => pubKey(p.name) === pubKey(publisher));
+    if (existing) publisher = existing.name;
+    const data = { title, author: norm($("fAuthor").value), publisher, price: parsePrice($("fPrice").value), read: $("fRead").checked };
+    if (editingId) {
+      Object.assign(books.find((x) => x.id === editingId), data);
+      toast("Збережено");
+    } else {
+      books.push({ id: uid(), created: Date.now(), ...data });
+      toast("Книгу додано");
+    }
+    save(); closeSheet(); render();
+  });
+  $("deleteBtn").addEventListener("click", () => {
+    const b = books.find((x) => x.id === editingId);
+    if (!b || !confirm(`Видалити «${b.title}»?`)) return;
+    books = books.filter((x) => x.id !== editingId);
+    save(); closeSheet(); render(); toast("Книгу видалено");
+  });
+
+  // ---------- backup ----------
+  async function exportBackup() {
+    const d = new Date();
+    const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const name = `Мої книги ${stamp}.json`;
+    const blob = new Blob([JSON.stringify({ app: "my-books", version: 1, exported: d.toISOString(), books }, null, 2)], { type: "application/json" });
+    try {
+      const file = new File([blob], name, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+        setLastBackup(); render(); toast("Копію збережено");
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setLastBackup(); render(); toast("Копію збережено");
+  }
+  $("exportBtn").addEventListener("click", exportBackup);
+
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      if (/\.json$/i.test(f.name) || f.type === "application/json") await importJson(f);
+      else await importSheet(f);
+    } catch (err) {
+      alert("Не вдалося прочитати файл. Перевірте, що це копія з цього застосунку або таблиця «Мої книги».");
+    }
+  });
+
+  async function importJson(f) {
+    const data = JSON.parse(await f.text());
+    const list = Array.isArray(data) ? data : data.books;
+    if (!Array.isArray(list)) throw new Error("bad");
+    const clean = list.filter((b) => b && norm(b.title)).map((b, i) => ({
+      id: b.id || uid(), created: Number(b.created) || Date.now() + i,
+      title: norm(b.title), author: norm(b.author), publisher: norm(b.publisher),
+      price: parsePrice(b.price), read: !!b.read,
+    }));
+    if (books.length && !confirm(`Замінити поточні книги (${books.length}) на книги з копії (${clean.length})?`)) return;
+    books = clean; save(); render(); showView("books");
+    toast(`Відновлено книг: ${clean.length}`);
+  }
+
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  async function importSheet(f) {
+    if (!window.XLSX) {
+      toast("Завантажую…");
+      await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    }
+    const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+    const ws = wb.Sheets["Книги"] || wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    const head = (rows[0] || []).map((h) => String(h).toLowerCase());
+    const col = (re) => head.findIndex((h) => re.test(h));
+    const ci = { t: col(/назва/), a: col(/автор/), p: col(/видавн/), r: col(/прочит/), c: col(/ціна/) };
+    if (ci.t < 0) throw new Error("no title column");
+    const base = Date.now();
+    const added = [];
+    rows.slice(1).forEach((r, i) => {
+      const title = norm(r[ci.t]);
+      if (!title || /^приклад/i.test(title)) return;
+      added.push({
+        id: uid(), created: base + i, title,
+        author: ci.a >= 0 ? norm(r[ci.a]) : "",
+        publisher: ci.p >= 0 ? norm(r[ci.p]) : "",
+        read: ci.r >= 0 ? norm(r[ci.r]) !== "" : false,
+        price: ci.c >= 0 ? parsePrice(r[ci.c]) : 0,
+      });
+    });
+    if (!added.length) { alert("У таблиці не знайдено жодної книги."); return; }
+    if (!confirm(`Додати ${added.length} ${plural(added.length, "книгу", "книги", "книг")} з таблиці?`)) return;
+    books.push(...added); save(); render(); showView("books");
+    toast(`Додано книг: ${added.length}`);
+  }
+
+  $("wipeBtn").addEventListener("click", () => {
+    if (!books.length) { toast("Книг немає"); return; }
+    if (!confirm(`Видалити всі книги (${books.length}) з цього телефона? Це не можна скасувати.`)) return;
+    books = []; save(); render(); toast("Усі книги видалено");
+  });
+
+  // ---------- offline ----------
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
